@@ -3130,7 +3130,9 @@ static int magicmouse_probe(struct hid_device *hdev,
 		 * pad's own tool areas (J815, checked against macOS's labels).
 		 */
 		msc->mtp_palm_debounce = !msc->mtp_c1fe &&
-					 of_property_read_bool(np, "apple,palm-debounce");
+					 (of_property_read_bool(np, "apple,palm-debounce") ||
+					  of_machine_is_compatible("apple,j516c") ||
+					  of_machine_is_compatible("apple,j514c"));
 		msc->mtp_palm_large = !msc->mtp_c1fe &&
 				      !of_property_read_u32_array(np, "apple,palm-tool-area",
 								  palm_area, 2);
