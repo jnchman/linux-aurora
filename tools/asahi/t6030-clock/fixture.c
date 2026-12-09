@@ -206,7 +206,7 @@ static int dcp_dpxbar_link(void *xbar, bool up)
 static int model_poll(void *address, u32 *value)
 {
 	unsigned i = polls++, off = (u8 *)address - registers;
-	if (faults & (UINT64_C(1) << i))
+	if (i < 64 && (faults & (UINT64_C(1) << i)))
 		return -ETIMEDOUT;
 	if (off == AUS_COMMON_DIG_RCAL1)
 		*value = AUS_COMMON_DIG_RCAL1_ALL_CODES_DONE;

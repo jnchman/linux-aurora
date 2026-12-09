@@ -228,6 +228,38 @@ int dcp_check_unit0_mux(struct device *dev, const struct device_node *np,
 			     np, prop, index);
 }
 
+int dcp_validate_unit0_mux_indices(struct device *dev)
+{
+	const struct device_node *np = dev->of_node;
+	u32 index;
+	int count, i, ret;
+
+	if (!of_device_is_compatible(np, "apple,t6030-dcpext") &&
+	    !of_device_is_compatible(np, "apple,t6031-dcpext"))
+		return 0;
+
+	if (!of_property_read_u32(np, "mux-index", &index)) {
+		ret = dcp_check_unit0_mux(dev, np, "mux-index", index);
+		if (ret)
+			return ret;
+	}
+
+	count = of_property_count_u32_elems(np, "apple,typec-mux-indices");
+	if (count <= 0)
+		return 0;
+
+	for (i = 0; i < count; i++) {
+		ret = of_property_read_u32_index(np, "apple,typec-mux-indices", i, &index);
+		if (ret)
+			return ret;
+		ret = dcp_check_unit0_mux(dev, np, "apple,typec-mux-indices", index);
+		if (ret)
+			return ret;
+	}
+
+	return 0;
+}
+
 /*
  * T6031 (M3 Max) has the T6030 (M3 Pro) DP IN clock path: the same
  * T8122-generation ATC PHYs and T6030 external processors.

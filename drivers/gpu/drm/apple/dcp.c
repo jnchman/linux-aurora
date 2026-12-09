@@ -8555,6 +8555,10 @@ static int dcp_platform_probe_pipe(struct platform_device *pdev)
 	if (dcp_session_retained(dev))
 		return dev_err_probe(dev, -EBUSY, "Previous live DCP session requires a reboot\n");
 
+	ret = dcp_validate_unit0_mux_indices(dev);
+	if (ret)
+		return ret;
+
 	/* Reject unsupported external firmware before replacing the boot display. */
 	if (of_device_is_compatible(dev->of_node, "apple,t8140-dcpext") &&
 	    !dcp_h17p_external_supported(dev->of_node)) {
