@@ -9072,6 +9072,9 @@ static int dcp_platform_probe_pipe(struct platform_device *pdev)
 			of_property_read_u32(dev->of_node, "mux-index", &mux_index) :
 			-ENODATA;
 		if (!ret) {
+			ret = dcp_check_unit0_mux(dev, dev->of_node, "mux-index", mux_index);
+			if (ret)
+				return ret;
 			dcp->fixed_mux_index = mux_index;
 			dcp->xbar = devm_mux_control_get(dev, "dp-xbar");
 			if (IS_ERR(dcp->xbar) && dcp->external_native) {
