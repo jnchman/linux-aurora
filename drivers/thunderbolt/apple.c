@@ -254,9 +254,19 @@ static const struct apple_cio_hw apple_cio_t8132_hw = {
 
 /*
  * The T6031 (M3 Max) ACIO boots like t8103 (no MxWrap region in its DT
- * node) and drives its DP IN adapters with the T6030 (M3 Pro) flow.
+ * node), and so has its lifecycle too: deep sleep removes the CIO domains
+ * and the ATC PHY is shared with DWC3, so a connected router is torn down
+ * before tasks freeze and restarted at once on wake; the router goes to ACIO
+ * sleep before its domains power off, and a started one is stopped before
+ * reboot. Its DP IN adapters take the T6030 (M3 Pro) flow.
  */
 static const struct apple_cio_hw apple_cio_t6031_hw = {
+	.sleep_removes_domains = true,
+	.restart_on_wake = true,
+	.phy_shared_with_dwc3 = true,
+	.psd_power_cycle = true,
+	.stop_at_reboot = true,
+	.sleep_router_on_stop = true,
 	.dp = &apple_dpin_m3_max,
 };
 
